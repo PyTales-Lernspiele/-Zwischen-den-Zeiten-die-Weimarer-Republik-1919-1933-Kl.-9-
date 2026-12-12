@@ -10,7 +10,7 @@ window.ausgaben[0] = {
     "Mutter zieht ihren guten Mantel an. Der oberste Knopf fehlt. Sie hält den Kragen mit der Hand zusammen. „{name}, heb mir unser Blatt von heute auf. Eins ohne Knick.“ Auf dem Küchentisch liegt ihr Stimmzettel. Als sie so alt war wie du, durfte sie bei keiner Reichstagswahl mitentscheiden. Heute wählt sie mit über die Versammlung, die Deutschland eine Verfassung geben soll. „Wenn Lottes Satz drinsteht, will ich ihn ihr selber vorlesen.“",
   letter:
     "Liebe {name}, deine Mutter hat mir von dem Exemplar erzählt, das du ihr zurücklegst. Leg es obenauf. Mit einer Zeitung, die von unserem Sonntag erzählt, wickelt man morgen keinen Hering ein. Deine Lotte",
-  scene: "Mutter und Tochter stehen im Schnee vor dem Berliner Zeitungskiosk.",
+  scene: "Mutter und Tochter sehen einander vor dem verschneiten Zeitungskiosk an.",
   deskIntro:
     "Auf dem Setzschiff ist Platz für eine große Geschichte. Mutter möchte wissen, wie sich dieser Morgen für die Frauen vor der Schultür angefühlt hat. Zwei Leute am Kiosk wollen wissen, was sie mit ihrem Zettel tun sollen. Neben dem Winkelhaken liegt ein Bleistiftstummel. Jemand hat damit eine Zeile am Rand der Fahne angestrichen.",
   routes: {
@@ -20,11 +20,13 @@ window.ausgaben[0] = {
         {
           label: "Mit Marta bis zur Schultür gehen",
           text: "Mutter leiht dir den Arm, obwohl du dachtest, du hättest ihn ihr angeboten. Vor der Tür lässt sie los. Als sie wiederkommt, zeigt sie ihre leeren Hände. „Meinen Namen hat er auf der Liste gesucht. Was ich im Umschlag hatte, hat er nicht gesehen.“ Ihr geht ein Stück zusammen. Erst an der Ecke fragt sie, ob du ihr das versprochene Exemplar noch heute bringen kannst.",
+          line: "Vor der Schultür zeigt eine Wählerin ihre leeren Hände. Den Namen habe man auf der Liste gefunden, sagt sie. Den Zettel im Umschlag habe niemand gesehen.",
           bond: "Marta hat dir zuerst von ihrer Stimmabgabe erzählt. Sie erwartet, dass du ihr das erste Blatt persönlich bringst.",
         },
         {
           label: "Mit Lotte den Setzer aufsuchen",
-          text: "Lotte kennt die Hintertreppe. In der Setzerei hilft sie dir, die spiegelverkehrten Buchstaben auf dem ersten Abzug zu entziffern. Als der Setzer nach ihrem Namen fragt, schaut sie zu den Frauen am Fenster hinaus. „Gib mir mal den Stift.“ Du gehst die Wahlordnung holen. Bei deiner Rückkehr hat Lotte den Stift hinter ihr Ohr gesteckt.",
+          text: "Lotte kennt die Hintertreppe. In der Setzerei hilft sie dir, die spiegelverkehrten Buchstaben im Satz zu entziffern. Als der Setzer nach ihrem Namen fragt, schaut sie zu den Frauen am Fenster hinaus. „Gib mir mal den Stift.“ Du gehst die Wahlordnung holen. Bei deiner Rückkehr hat Lotte den Stift hinter ihr Ohr gesteckt.",
+          line: "Von der Hintertreppe führt der Weg ins Blatt. Heute kam eine Leserin bis an den Setzkasten und bat um einen Stift.",
           bond: "Lotte hat dir den Weg in die Setzerei gezeigt. Über eine Zuschrift will sie künftig mit dir selbst sprechen.",
         },
       ],
@@ -36,24 +38,26 @@ window.ausgaben[0] = {
       origin: "Rat der Volksbeauftragten · Reichswahlgesetz",
       excerpt:
         "Die Verordnung vom 30. November 1918 gibt deutschen Frauen und Männern ab dem vollendeten 20. Lebensjahr grundsätzlich das Wahlrecht. Die Mitglieder der Nationalversammlung werden unmittelbar und geheim nach Verhältniswahl gewählt.",
-      question: "Was kannst du damit schon vor der Auszählung belegen?",
+      question: "Welche Zeile gibst du Emil für die Wahlausgabe?",
       answers: [
-        "Marta darf mit ihrer Stimme über die Zusammensetzung der Nationalversammlung mitentscheiden.",
-        "Die Verordnung verrät, welcher Partei die Frauen im Viertel ihre Stimmen geben.",
+        "Marta wählt heute mit, wer in der Nationalversammlung die Verfassung ausarbeiten soll.",
+        "Marta stimmt heute mit darüber ab, welchen Verfassungstext Deutschland bekommt.",
       ],
+      hint: "Lies den letzten Satz im Auszug noch einmal. Wen oder was wählt Marta genau?",
       explain:
-        "Die Verordnung legt das Wahlrecht und die Wahlweise fest. Eine einzelne Stimmabgabe bleibt geheim. Aus dem Gesetz lässt sich auch kein Ergebnis für das Viertel ablesen.",
+        "Marta entscheidet mit, wer einen Sitz in der Nationalversammlung bekommt. Erst die gewählte Versammlung wird über den Verfassungstext beraten.",
       source: "wahlrecht",
       press: {
         title: "Ein Berliner Aufruf in einem Zürcher Blatt",
         text: "Lotte schiebt dir einen Ausschnitt vom November zu. Die Neue Zürcher Zeitung druckte unter „Ausland“ eine Berliner Meldung der Agentur Wolff. Mitglieder der Zentrumsfraktionen hatten einen Aufruf veröffentlicht, an dem auch Vertreter katholischer Frauenbünde beteiligt waren. Darin forderten sie Frauenwahlrecht im Reich, in den Bundesstaaten und in den Gemeinden.",
-        question: "Was erfährst du über die Herkunft dieser Nachricht?",
+        question: "Wie führst du den Ausschnitt im Blatt ein?",
         answers: [
-          "Die Zürcher Redaktion druckte eine Berliner Agenturmeldung über einen politischen Aufruf.",
-          "Die Zürcher Redaktion beobachtete persönlich, wie Lotte in Berlin wählte.",
+          "Die Neue Zürcher Zeitung meldete über die Agentur Wolff, wer das Wahlrecht forderte.",
+          "Die Neue Zürcher Zeitung forderte mit den Frauenbünden das Wahlrecht und verbreitete ihren Aufruf über Wolff.",
         ],
+        hint: "Folge der Meldung von Berlin nach Zürich. Wer hat den Aufruf verfasst, wer die Nachricht weitergegeben?",
         explain:
-          "Der Ausschnitt vom 24. November nennt Berlin, den 22. November, und Wolff. Er belegt, welche Forderung die Unterzeichner damals erhoben. Wie eine Wählerin heute abstimmt, bleibt offen.",
+          "Die Forderung kam von den Verfassern des Aufrufs. Wolff berichtete am 22. November aus Berlin. Die Zürcher Zeitung druckte die Meldung zwei Tage später. Ob die Redaktion den Aufruf unterstützte, bleibt offen.",
         source: "nzz1918",
       },
     },
@@ -62,13 +66,14 @@ window.ausgaben[0] = {
       origin: "Reichsamt des Innern · Wahlordnung",
       excerpt:
         "Nach § 37 nimmt die Wählerin einen gestempelten Umschlag. Im Nebenraum oder am Nebentisch steckt sie den Stimmzettel hinein. Am Vorstandstisch nennt sie ihren Namen. Der Wahlvorsteher legt den Umschlag ungeöffnet in die Urne.",
-      question: "Wofür taugt diese Vorschrift als Beleg?",
+      question: "Du hast nur die Wahlordnung vor dir. Welche Zeile kannst du setzen?",
       answers: [
-        "Sie beschreibt den vorgesehenen Ablauf, den Marta mit ihrem Erlebnis vergleichen kann.",
-        "Sie beweist, dass niemand vor der Schule neugierige Fragen gestellt hat.",
+        "Für das Einlegen des Zettels sieht die Wahlordnung einen geschützten Platz vor.",
+        "In unserer Schule stecken die Wählerinnen ihren Zettel in einem eigenen Nebenraum in den Umschlag.",
       ],
+      hint: "Achte auf das Wort „oder“. Steht hier, welche Möglichkeit die Schule gewählt hat?",
       explain:
-        "Eine Vorschrift sagt dir, wie der Wahlvorstand handeln soll. Für eine Geschichte über die Wartenden brauchst du Gespräche vor Ort.",
+        "Die Wahlordnung erlaubt einen Nebenraum oder einen Nebentisch. Wenn du beschreiben willst, wie es in der Schule aussah, kannst du Marta fragen.",
       source: "wahlordnung",
     },
   ],
@@ -137,7 +142,7 @@ window.ausgaben[2] = {
   letter:
     "Liebe {name}, eure Ausgabe von Martas Wahltag liegt bei ihr noch immer oben in der Schublade. Heute lese ich einer Frau aus der Nähstube nach Feierabend vor, weil sie kleine Schrift schlecht sieht. Wenn die Tür um sechs zugeht, nützt ihr der schönste Artikel nichts. Deine Lotte",
   scene:
-    "Drei Menschen lesen vor dem Kiosk Zeitung. Daneben steht ein Fahrrad.",
+    "Zwei Frauen lesen vor dem Kiosk eine Zeitung, die auf einem hölzernen Lesepult liegt.",
   deskIntro:
     "Gleich wird gesetzt. Auf der Fahne steht „Versicherung für alle?“ Das Fragezeichen ist winzig. Eine Leserin will das Blatt an ihren Bruder schicken, der seine Arbeit verloren hat. Lotte legt daneben die Karte mit der neuen Öffnungszeit. Die möchte sie morgen früh am Kiosk lesen können.",
   routes: {
@@ -146,12 +151,14 @@ window.ausgaben[2] = {
       methods: [
         {
           label: "Die verspäteten Leserinnen zur Abstimmung holen",
-          text: "Die ersten zwei Frauen siehst du schon an der Ecke. Du hältst ihnen die Tür auf. Lotte lässt den Antrag noch einmal vorlesen. Die Hände gehen hoch. Ab Montag gibt es donnerstags eine zweite Lesestunde nach der Spätschicht. Lotte übernimmt den Schlüssel. Die mit den Kinderhandschuhen sind längst gegangen, als ihr die neue Zeit an die Tür schreibt.",
+          text: "Die ersten zwei Frauen siehst du schon an der Ecke. Du hältst ihnen die Tür auf. Lotte lässt den Antrag noch einmal vorlesen. Die Hände gehen hoch. Schon am nächsten Donnerstag gibt es eine zweite Lesestunde nach der Spätschicht. Lotte übernimmt den Schlüssel. Als ihr die neue Zeit an die Tür schreibt, holt endlich jemand die Kinderhandschuhe ab.",
+          line: "Zwei Frauen kommen in Arbeitskleidern in die Lesestube. Für sie wird der Antrag auf eine zweite Lesestunde noch einmal vorgelesen.",
           bond: "Lotte merkt sich, dass du auf ihre Kolleginnen gewartet hast. Zur Abendrunde lässt sie dir einen Stuhl frei.",
         },
         {
           label: "Den Bericht mit einem Erwerbslosen lesen",
           text: "Hinter dem Ofen sitzt ein Buchbinder mit seiner Tochter. Ihr lest die Stelle über den Rechtsanspruch zweimal. Er streicht den Satz über die Voraussetzungen an. „Das sag ich meinem Bruder selber.“ Nebenan stimmen die Mitglieder für eine zweite Lesestunde nach der Spätschicht. Der Buchbinder holt zwei weitere Stühle aus dem Hof.",
+          line: "Ein Buchbinder aus dem Hof hat einen Bleistiftstrich unter das Wort »Voraussetzungen« gesetzt. Er möchte seinem Bruder den Bericht schicken.",
           bond: "Der Buchbinder schickt dir später Berichtigungen. Lotte lässt dir seine Briefe auf dem Fensterbrett liegen.",
         },
       ],
@@ -162,11 +169,13 @@ window.ausgaben[2] = {
         {
           label: "Mit Lotte die Spätschicht durchrechnen",
           text: "Du ziehst den Heftumschlag von der Lampe weg und rechnest mit Lotte. Eine gemeinsame Lesekopie kann die Runde behalten. Ihr schreibt auf, wer zum Schließen bleibt. Jetzt ist der Antrag so genau, dass die Mitglieder darüber abstimmen können. Er bekommt die Mehrheit. Ab Montag hängt ein neuer Plan, am Donnerstag schließt Lotte später ab.",
+          line: "Auch das Licht kostet Geld. Im Heft der Lesestube steht nun neben jeder Abendrechnung, wer nach der letzten Runde abschließt.",
           bond: "Lotte nimmt dich ins Kassenheft der Lesestube auf. Die Abrechnung geht künftig auch über deinen Tisch.",
         },
         {
           label: "Den Setzer zur Abendrunde bitten",
           text: "Du bittest den Setzer herunter. Er sagt, was ein zweiter Anschlag tatsächlich kostet. Zwei Frauen bieten an, die Uhrzeit von Hand auf die übrigen Aushänge zu schreiben. Die Mitglieder stimmen zu. Am Donnerstag beginnt die zweite Runde nach der Spätschicht. Der Setzer reicht den Frauen einen flachen Bleistift, den man hinterm Ohr tragen kann.",
+          line: "Zwei Leserinnen beschriften die Anschläge der Lesestube von Hand. So spart die kleine Kasse den zweiten Druck.",
           bond: "Der Setzer rechnet dir an, dass du ihn vor dem Beschluss gefragt hast. Für Kostenanschläge gibt er dir künftig sein Heft.",
         },
       ],
@@ -178,13 +187,14 @@ window.ausgaben[2] = {
       origin: "Stenographischer Bericht · Reichstag",
       excerpt:
         "Bei der Schlussabstimmung am 7. Juli gaben die Abgeordneten Karten ab. Reichstagspräsident Löbe teilte das Ergebnis mit. Das Gesetz über Arbeitsvermittlung und Arbeitslosenversicherung war angenommen.",
-      question: "Welchen Satz deckt das Sitzungsprotokoll?",
+      question: "Welche Schlagzeile trägt das Protokoll vom 7. Juli?",
       answers: [
-        "Eine Mehrheit der gewählten Abgeordneten hat der Arbeitslosenversicherung zugestimmt.",
-        "Jeder Erwerbslose kann schon heute am Schalter Geld abholen.",
+        "Die Arbeitslosenversicherung findet eine Mehrheit im Reichstag",
+        "Arbeitslosenversicherung seit dem 7. Juli in Kraft",
       ],
+      hint: "Löbe nennt das Ergebnis einer Abstimmung. Findest du auch ein Datum für den Beginn der Versicherung?",
       explain:
-        "Der Reichstagsbeschluss ist ein bestimmter Schritt der Gesetzgebung. Verkündung, Inkrafttreten und die Voraussetzungen für einen persönlichen Anspruch sind eigene Fragen.",
+        "Am 7. Juli stimmte der Reichstag zu. Ab wann das Gesetz gilt und wer Unterstützung bekommt, musst du im verkündeten Gesetz nachlesen.",
       source: "abstimmung",
     },
     {
@@ -192,14 +202,14 @@ window.ausgaben[2] = {
       origin: "Stenographischer Bericht · Debatte vom 5. Juli",
       excerpt:
         "In der Beratung unterscheidet der Abgeordnete Schneider (Berlin) den Versicherungsanspruch von der bisherigen Fürsorge. Bei erfüllten Voraussetzungen soll die Unterstützung ohne Bedürftigkeitsprüfung gezahlt werden. Ein Zwischenruf erinnert an Bedingungen wie Arbeitsfähigkeit und Arbeitswilligkeit.",
-      question:
-        "Was lässt sich aus dieser Wortmeldung für die Leserunde gewinnen?",
+      question: "Was schreibst du dem Buchbinder über die Debatte?",
       answers: [
-        "Man kann erklären, welchen Unterschied die Abgeordneten zwischen Fürsorge und Versicherung diskutierten.",
-        "Man kann dem Buchbinder auf Grundlage eines Zwischenrufs einen bestimmten Geldbetrag versprechen.",
+        "Schneider zufolge sollen Versicherte unter bestimmten Bedingungen Hilfe erhalten, ohne ihre Armut nachzuweisen.",
+        "Wer arbeiten kann und will, erfüllt laut Debatte bereits alle Bedingungen für die Unterstützung.",
       ],
+      hint: "Im Zwischenruf werden zwei Bedingungen genannt. Ist das schon eine vollständige Liste?",
       explain:
-        "Das Protokoll dokumentiert Argument und Einwand. Für die Höhe einer Leistung und den Anspruch eines einzelnen Menschen genügt die Parlamentsrede nicht.",
+        "Schneider erklärt den Unterschied zur Fürsorge. Der Zwischenruf nennt Beispiele für Bedingungen. Ob der Buchbinder selbst einen Anspruch hat, ist damit noch offen.",
       source: "debatte",
     },
   ],
@@ -207,7 +217,7 @@ window.ausgaben[2] = {
     {
       title: "Ein Anspruch bekommt eine Mehrheit",
       deck: "Gestern stimmte der Reichstag über die Arbeitslosenversicherung ab.",
-      text: "Der Reichstag hat das Gesetz über Arbeitsvermittlung und Arbeitslosenversicherung angenommen. Darüber entschieden die gewählten Abgeordneten in namentlicher Abstimmung. Für Versicherte soll bei Erwerbslosigkeit unter bestimmten Voraussetzungen ein Anspruch auf Unterstützung entstehen. Eine Auszahlung kann man aus dem gestrigen Beschluss allein noch nicht verlangen. Der Buchbinder aus unserem Hof trennt diese Zeilen für seinen Bruder heraus.",
+      text: "Der Reichstag hat das Gesetz über Arbeitsvermittlung und Arbeitslosenversicherung angenommen. Darüber entschieden die gewählten Abgeordneten in namentlicher Abstimmung. Für Versicherte soll bei Erwerbslosigkeit unter bestimmten Voraussetzungen ein Anspruch auf Unterstützung entstehen. Eine Auszahlung kann man aus dem gestrigen Beschluss allein noch nicht verlangen. Wer den Beschluss nachlesen möchte, findet den Bericht am Kiosk.",
       consequence:
         "Am Kiosk kommt ein Mann mit einem gefalteten Briefumschlag vorbei. Ob du die Stelle für seinen Bruder noch einmal unterstreichen könntest. Die neue Lesezeit steht nur an der Tür. Lotte schreibt sie auf drei Zettel für die Nähstube.",
       source: "abstimmung",

@@ -11,7 +11,7 @@ window.ausgaben[1] = {
   letter:
     "Liebe {name}, mein Bruder wollte Martas Karte zerschneiden. Ich habe sie ihm abgenommen. Kannst du auf eurer ersten Seite einmal so schreiben, dass ich weiß, was ich mit dem Zettel anfangen soll? Deine Lotte",
   scene:
-    "In der Druckerei setzt eine junge Frau Buchstaben aus dem Setzkasten. Hinter ihr bedient ein Mann die Presse, an den Fenstern stapeln sich Papierbogen.",
+    "Die junge Setzerin blickt in den Setzkasten. Hinter ihr stehen die Druckpresse und Stapel von Papier.",
   deskIntro:
     "Emil hat die Zahl für den Ladenpreis schon gesetzt. Eine zweite Zahl auf der Seite hält er für ein schlechtes Versprechen. Auf seinem Tisch liegen ein Oktoberblatt aus Berlin und der Bericht aus dem Reichstag vom heutigen Nachmittag. Bevor die letzte Straßenbahn kommt, reicht der Satz für eine große Geschichte.",
   routes: {
@@ -21,11 +21,13 @@ window.ausgaben[1] = {
         {
           label: "Mit Marta die Bezugskarte prüfen",
           text: "Paul schiebt die Karte unter das Licht. Er erkennt seinen eigenen Knick an der Ecke. Neben dem Knick steht das Datum der Zahlung. Was bei einer Preiserhöhung gelten soll, hat niemand vermerkt. Paul legt seine Hand aufs letzte Bündel. Marta nimmt dich beiseite. „Wenn du von der Karte schreibst, lass den Flicken aus dem Spiel. Was Lotte und ich einander geben, geht die Straße nichts an.“",
+          line: "An einem Knick erkennt der Verkäufer die alte Karte. Daneben steht der Tag der Zahlung. Ein neuer Preis fehlt.",
           bond: "Marta vertraut dir ihre Bezugskarte an. Sie weiß, dass du eine private Abmachung für dich behältst.",
         },
         {
           label: "Mit Paul zum Papierlager gehen",
-          text: "Der Händler hält einen Bogen neben einen Geldschein. „Das Papier hier kann ich morgen verkaufen. Was kann ich morgen mit dem da?“ Auf der Treppe gibt Paul zu, wem er gestern noch auf Kredit ein Blatt hingehängt hat. Du schließt dein Heft, bevor er den Namen sagt.",
+          text: "Der Händler hält einen Bogen neben einen Geldschein. „Das Papier hier kann ich morgen verkaufen. Was kann ich morgen mit dem da?“ Auf der Treppe will Paul dir erzählen, wem er gestern noch ein Blatt auf Kredit gegeben hat. Du schließt dein Heft, bevor er den Namen sagt.",
+          line: "Im Papierlager hält der Händler einen Bogen neben einen Geldschein. Den Wert des Bogens kann er uns für morgen eher nennen als den des Scheins.",
           bond: "Paul erkennt dein geschlossenes Notizheft wieder. Seither sagt er dir auch, wo seine Rechnungen nicht aufgehen.",
         },
       ],
@@ -36,11 +38,13 @@ window.ausgaben[1] = {
         {
           label: "Die Karten mit Paul einzeln abrechnen",
           text: "Ihr legt für jede bezahlte Ausgabe ein kleines Stück Blindmaterial aus Emils Setzkasten auf den Ladentisch. Am Ende fehlen drei Münzen für neues Papier. Paul schreibt seinen Anteil daneben. Neben deinen setzt er zum ersten Mal keinen Bleistiftstrich, sondern Tinte.",
+          line: "In unseren Büchern zählen die gleichen sieben Striche zweimal. In der Kasse stehen sie für Einnahmen, in der Druckerei für sieben Hefte, die wir noch schulden.",
           bond: "Paul hat deinen Anteil mit Tinte ins Kassenbuch geschrieben. Er betrachtet dich als jemanden, mit dem sich verbindlich rechnen lässt.",
         },
         {
           label: "Mit Emil den Umfang neu kalkulieren",
-          text: "Emil faltet einen Bogen zweimal. Aus weniger Papier lassen sich mehr dünne Hefte machen. Dafür muss ein Teil der Anzeigen auf die nächste Nummer warten. Du übernimmst den Gang zu den Geschäftsleuten. Emil legt dir den Schlüssel zum Papierschrank hin.",
+          text: "Emil faltet einen Bogen zweimal. Aus weniger Papier lassen sich mehr dünne Hefte machen. Dafür müsste eine große Anzeige ins nächste Heft rücken. Du übernimmst das Gespräch mit dem Geschäftsmann, der die Seite bestellt hat. Emil legt dir den Schlüssel zum Papierschrank hin.",
+          line: "Die Setzerei faltet den Bogen zweimal. Eine dünnere Nummer spart Papier. Schon gesetzte Anzeigen müssten dafür warten.",
           bond: "Emil lässt dich an den Papierschrank. Die unangenehmen Gespräche mit den Anzeigenkunden hast du ihm abgenommen.",
         },
       ],
@@ -49,16 +53,17 @@ window.ausgaben[1] = {
   cards: [
     {
       label: "Die kleine Zeile am Zeitungskopf",
-      origin: "Historische Zeitung · Berliner Abendblatt vom 13. Oktober",
+      origin: "Deutsche Allgemeine Zeitung · Abendblatt vom 13. Oktober",
       excerpt:
         "Im Kopf der Deutschen Allgemeinen Zeitung verlangt der Verlag von Bestellern, auch spätere notwendige Erhöhungen während der Bezugszeit zu bezahlen. Die Klausel steht über den Nachrichten.",
-      question: "Was kannst du damit über Martas Karte belegen?",
+      question: "Welche Auskunft gibst du Marta am Kiosk?",
       answers: [
-        "Ein Berliner Verlag verlangte Nachzahlungen. Für Martas Viertelblatt-Karte gilt seine Klausel nicht automatisch.",
-        "Jede Berliner Zeitung durfte bereits verkaufte Exemplare ein zweites Mal berechnen.",
+        "Bei der Deutschen Allgemeinen Zeitung waren Nachzahlungen vorgesehen. Ich sehe auf unserer Karte nach.",
+        "Im Oktober wurde für Berliner Zeitungsabos eine Nachzahlung vereinbart. Die betrifft auch deine Karte.",
       ],
+      hint: "Vergleiche den Namen auf Martas Karte mit dem Zeitungskopf. Wer legt den jeweiligen Preis fest?",
       explain:
-        "Herausgeber und Datum grenzen den Beleg ein. Eine Geschäftsbedingung der DAZ vom Oktober verrät weder den Novemberpreis noch die Bedingungen am fiktiven Kiosk.",
+        "Im Oktober druckte ein Verlag seine eigenen Bedingungen ab. Ob Paul für das Viertelblatt mehr verlangen kann, hängt davon ab, was ihr mit Marta vereinbart habt.",
       source: "daz",
     },
     {
@@ -66,13 +71,14 @@ window.ausgaben[1] = {
       origin: "Amtlicher Hintergrund · Bericht aus der Reichstagssitzung",
       excerpt:
         "Stresemann spricht über die Verzweiflung in Berlin während der Geldentwertung und nennt den 15. November als Beginn der Rentenmark. Er verbindet ihre Stabilität mit einem ausgeglichenen Staatshaushalt.",
-      question: "Welchen Satz trägt dieser Beleg?",
+      question: "Welche Meldung schickst du aus dem Reichstag an Emil?",
       answers: [
-        "Die Regierung setzt auf eine neue Währung. Ob Marta ihr Blatt bekommt, müssen wir vor Ort klären.",
-        "Seit dem 15. November hat jeder Berliner Haushalt Rentenmark und sein Erspartes zurück.",
+        "Stresemann setzt für eine stabile Rentenmark auf einen ausgeglichenen Staatshaushalt.",
+        "Seit der Einführung der Rentenmark am 15. November ist der Staatshaushalt laut Stresemann ausgeglichen.",
       ],
+      hint: "Achte auf das Datum. Worauf bezieht sich der 15. November in der Rede?",
       explain:
-        "Eine Regierungserklärung belegt den Zeitpunkt und den politischen Anspruch. Was Menschen am Kiosk tatsächlich besitzen, sagt sie nicht.",
+        "Am 15. November begann die Ausgabe der Rentenmark. Stresemann erklärt, was das Geld stabil halten soll. Ob die Einnahmen des Staates die Ausgaben schon decken, bleibt in diesem Auszug offen.",
       source: "stresemann",
     },
   ],
@@ -80,7 +86,7 @@ window.ausgaben[1] = {
     {
       title: "Sieben Striche für sieben Zeitungen",
       deck: "Was mit vorausbezahlten Blättern geschieht.",
-      text: "Auf der Berliner Deutschen Allgemeinen Zeitung stand im Oktober eine Bedingung für Abonnenten. Wer bestellte, sollte auch Erhöhungen während der Bezugszeit tragen. Auf unseren Bezugskarten steht nur die Zahl der Hefte. Das Viertelblatt löst jeden Strich ein. Wer eine alte Karte hat, kann sie heute am Kiosk vorlegen.",
+      text: "Die Deutsche Allgemeine Zeitung nannte in ihrer Berliner Ausgabe im Oktober eine Bedingung für Abonnenten. Wer bestellte, sollte auch Erhöhungen während der Bezugszeit tragen. Unsere Bezugskarten versprechen eine feste Zahl von Heften. Das Viertelblatt löst jeden Strich ein. Wer eine alte Karte hat, kann sie heute am Kiosk vorlegen.",
       consequence:
         "Marta schiebt die Karte wortlos über den Tresen. Diesmal reißt Paul eine Ecke ab und gibt ihr das Blatt. Abends holt Emil den dünneren Papierstapel aus dem Schrank. Für die nächste Nummer reicht er gerade.",
       source: "daz",
@@ -147,11 +153,13 @@ window.ausgaben[3] = {
         {
           label: "Die Frage der Werkstatt ohne Adresse notieren",
           text: "Lotte hat euch früher ihr ganzes Ladenschild diktiert. Heute buchstabiert sie das Wort „Nachbarin“. Du gibst ihr den Brief zurück und notierst nur die Frage an die Zeitung. Sie knöpft den Mantel auf und setzt sich neben die Presse, bis du fertig bist.",
+          line: "Eine Nachbarin hat uns um eine genaue Auskunft gebeten. Ihren Brief hat sie vor Druckbeginn wieder mitgenommen.",
           bond: "Lotte hat ihren Brief zurück und bleibt neben dir sitzen. Sie weiß, was mit einer Adresse in deinen Händen geschieht.",
         },
         {
           label: "Paul die Meldung laut gegenlesen lassen",
           text: "Paul bleibt an einem einzigen Wort hängen. „Die Deutschen haben beschlossen. Bin ich hier die Deutschen?“ Du streichst die Zeile. Jetzt steht da, welches Organ abgestimmt hat und welche Abgeordneten widersprachen. Er liest den Satz zweimal, bis er ihn am Kiosk sagen kann.",
+          line: "Beim Gegenlesen fragt ein Verkäufer: »Bin ich hier die Deutschen?« Auf seine Bitte steht in unserem Bericht jetzt genau, wer abgestimmt hat.",
           bond: "Paul hat deinen Satz korrigiert. Am Tresen benutzt er die Worte, die ihr gemeinsam geprüft habt.",
         },
       ],
@@ -162,11 +170,13 @@ window.ausgaben[3] = {
         {
           label: "Mit Emil die Liste aus der Kiste nehmen",
           text: "Die Auflage lässt sich nach Stück zählen. Dafür braucht Paul keine Namen. Emil holt einen Klebestreifen, setzt sich dir gegenüber und klebt die gerissene Kistenecke. Es ist das erste Mal seit Wochen, dass ihr wieder schweigend arbeiten könnt.",
+          line: "Für die heutige Lieferung zählt die Setzerei allein die Stücke. Die Liste der Bezieher bleibt im Haus.",
           bond: "Emil zählt mit dir Stücke statt Adressen. Du bist die Person, der er die letzte Kiste übergibt.",
         },
         {
           label: "Mit Paul eine letzte Abholung vereinbaren",
           text: "Paul rechnet aus, wie viele Hefte unter seinen Arm passen. „Ein Gang. Die andere Hälfte holt ihr ab.“ Du trägst die Restauflage auf deine Seite im Buch. Zum ersten Mal schließt Paul die Kasse, obwohl du noch im Raum bist.",
+          line: "Der Kiosk übernimmt heute nur einen Teil der Auflage. Um die übrigen Exemplare kümmern wir uns in der Redaktion selbst.",
           bond: "Paul verlässt sich darauf, dass du den Rest der Auflage selbst verantwortest. Er kommt zu der verabredeten Zeit.",
         },
       ],
@@ -178,24 +188,26 @@ window.ausgaben[3] = {
       origin: "Amtlicher Hintergrund · Stenographischer Bericht des Reichstags",
       excerpt:
         "Am 23. März begründet Otto Wels für die SPD die Ablehnung des Ermächtigungsgesetzes. Er spricht von der Verfolgung der Sozialdemokratie und von der Presse, deren Bewegungsfreiheit verloren gegangen sei.",
-      question: "Wessen Haltung kannst du aus der Rede erkennen?",
+      question: "Lotte fragt nach dem Widerspruch. Wie weit reicht die Rede als Beleg?",
       answers: [
-        "Wels begründete öffentlich das Nein der SPD. Seine Rede belegt den Widerspruch unter Verfolgung.",
-        "Jede gewählte Partei konnte an der Sitzung teilnehmen und ihre Meinung frei verbreiten.",
+        "Otto Wels begründete vor dem Reichstag, warum die SPD das Gesetz ablehnte.",
+        "Otto Wels begründete vor dem Reichstag das gemeinsame Nein von SPD und KPD.",
       ],
+      hint: "Wels spricht von Verfolgung. Für welche Partei ergreift er an diesem Tag das Wort?",
       explain:
-        "Das Protokoll bewahrt die Worte des Redners. Die KPD-Abgeordneten konnten ihre Mandate nicht ausüben, auch viele SPD-Abgeordnete fehlten infolge der Verfolgung.",
+        "Wels sprach für die SPD. Die KPD-Abgeordneten konnten ihre Mandate nicht ausüben. Auch viele SPD-Abgeordnete fehlten infolge der Verfolgung.",
       source: "wels",
       press: {
         title: "Eine Zeitung aus Riga fragt nach",
         text: "Jaunākās Ziņas berichtete am 1. März auf Seite 1 aus Berlin. Ausländische Journalisten hatten nach Belegen für den Vorwurf gefragt, die SPD sei am Reichstagsbrand beteiligt gewesen. Laut Bericht konnte der Regierungsvertreter keine direkte Verbindung nachweisen. Zugleich meldete das Blatt, dass sozialdemokratische Zeitungen verboten waren.",
-        question: "Was erfährst du hier zusätzlich zu Wels’ Rede?",
+        question: "Wie gibst du die Antwort des Regierungsvertreters wieder?",
         answers: [
-          "Schon vor der Wahl am 5. März meldete eine Zeitung außerhalb Deutschlands Druck auf die SPD-Presse. Nach dem Beleg für den Vorwurf musste jemand eigens fragen.",
-          "Die Redaktion in Riga hatte selbst ermittelt, wer den Reichstag angezündet hatte.",
+          "Laut dem Blatt aus Riga blieb der Regierungsvertreter auf Nachfrage den direkten Beleg schuldig.",
+          "Laut dem Blatt aus Riga nahm der Regierungsvertreter auf Nachfrage den Vorwurf gegen die SPD zurück.",
         ],
+        hint: "Was sagte der Mann über die Belege? Steht dort auch, dass er den Vorwurf zurücknahm?",
         explain:
-          "Der Zeitungsbericht unterscheidet den Vorwurf, die Rückfrage und die Antwort. Drei Wochen später spricht Wels im Reichstag von den Folgen der Verfolgung. Über die Brandursache geben diese beiden Quellen keine eigene Auskunft.",
+          "Der Bericht schildert, dass der Regierungsvertreter keinen direkten Beleg nennen konnte. Ein Widerruf wäre eine weitere Nachricht. Schon vor der Wahl am 5. März meldete das Blatt Verbote von SPD-Zeitungen.",
         source: "riga",
       },
     },
@@ -204,13 +216,14 @@ window.ausgaben[3] = {
       origin: "Amtlicher Hintergrund · Ergebnis der namentlichen Abstimmung",
       excerpt:
         "Der Sitzungsbericht nennt zunächst ein vorläufiges Ergebnis. In der abschließenden Auszählung stehen 444 Ja und 94 Nein. Alle abgegebenen Nein-Stimmen kamen aus der SPD.",
-      question: "Was gehört unter die Zahlen?",
+      question: "Welcher Satz stimmt auch beim genauen Nachzählen?",
       answers: [
-        "Es sind Stimmen von Abgeordneten unter Bedingungen des Terrors. Die Zahlen messen keine freie Zustimmung der Bevölkerung.",
-        "Am 23. März stimmte die Bevölkerung in geheimer Wahl über Hitlers Ernennung ab.",
+        "Von den 538 abgegebenen Stimmen waren 94 Nein-Stimmen. Sie kamen alle aus der SPD.",
+        "Von den 538 gewählten Abgeordneten stimmten 94 gegen das Gesetz. Sie kamen alle aus der SPD.",
       ],
+      hint: "Addiere 444 und 94. Sind Abgeordnete mitgezählt, die an der Abstimmung gehindert wurden?",
       explain:
-        "Die Reichstagswahl fand am 5. März bereits unter Terror und Verfolgung statt. Am 23. März stimmte der Reichstag über ein Gesetz ab. Am 24. März wurde es verkündet.",
+        "Die 538 Stimmen stammen von den Abgeordneten, die am 23. März abstimmen konnten. Schon die Wahl vom 5. März fand unter Terror und Verfolgung statt. Am 24. März wurde das Ermächtigungsgesetz verkündet.",
       source: "stimmen",
     },
   ],
@@ -218,7 +231,7 @@ window.ausgaben[3] = {
     {
       title: "Wer gestern Nein sagte",
       deck: "Otto Wels begründet im Reichstag den Widerspruch der SPD.",
-      text: "In der Krolloper hat Otto Wels am Donnerstag für die SPD gesprochen. Er erinnerte an Verfolgungen und daran, wie wenig Bewegungsfreiheit der Presse noch blieb. 94 anwesende Sozialdemokraten stimmten gegen das Gesetz. Die KPD-Abgeordneten konnten ihre Mandate nicht wahrnehmen. Auf die Frage aus einer Werkstatt in unserem Viertel lautet die Antwort: Ja, es gab Widerspruch. Das Gesetz wurde angenommen.",
+      text: "In der Krolloper hat Otto Wels am Donnerstag für die SPD gesprochen. Er erinnerte an Verfolgungen und daran, wie wenig Bewegungsfreiheit der Presse noch blieb. 94 anwesende Sozialdemokraten stimmten gegen das Gesetz. Die KPD-Abgeordneten konnten ihre Mandate nicht wahrnehmen. Auf eine Frage aus unserem Viertel antworten wir deshalb mit Ja. Es gab Widerspruch. Das Gesetz wurde angenommen.",
       consequence:
         "Lotte nimmt zwei Exemplare. In eines schlägt sie den Ärmel ein, den sie noch säumen muss. Das andere legt sie offen auf den Arbeitstisch ihres Gesellen. Paul trägt den Stapel mit der Überschrift nach innen hinaus.",
       source: "wels",

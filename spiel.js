@@ -26,6 +26,8 @@ const layouts = ["Schlagzeile über die ganze Breite", "Bericht im Spaltensatz"]
 function newDraft() {
   return {
     method: null,
+    margin: null,
+    includeLine: false,
     checked: [false, false],
     lead: 0,
     format: 0,
@@ -65,6 +67,8 @@ function validSave(saved) {
     !d ||
     !pick(d.lead) ||
     !pick(d.format) ||
+    (d.margin != null && !pick(d.margin)) ||
+    (d.includeLine != null && typeof d.includeLine !== "boolean") ||
     !Array.isArray(d.checked) ||
     d.checked.length !== 2 ||
     !d.checked.every((x) => typeof x === "boolean")
@@ -72,6 +76,13 @@ function validSave(saved) {
     return false;
   if (saved.year > 0 && !Object.hasOwn(routeNames, saved.route)) return false;
   if (saved.stage === "ending" && !pick(saved.end)) return false;
+  if (["mystery", "route"].includes(saved.stage) && saved.year !== 0)
+    return false;
+  if (
+    ["endingchoice", "ending", "compare"].includes(saved.stage) &&
+    saved.year !== 3
+  )
+    return false;
   if (
     [
       "findings",
@@ -99,6 +110,10 @@ function validSave(saved) {
     (p, i) =>
       p &&
       p.year === i &&
+      (!p.dispatch ||
+        ["title", "text", "result", "reply"].every(
+          (k) => typeof p.dispatch[k] === "string",
+        )) &&
       pick(p.lead) &&
       pick(p.format) &&
       [
@@ -180,23 +195,50 @@ const folio = (left, right) =>
   "</span></div>";
 const eyebrow = (text) => '<p class="eyebrow">' + esc(text) + "</p>";
 const h1 = (text) => '<h1 tabindex="-1">' + esc(text) + "</h1>";
+const locations = [
+  [
+    "Am Küchentisch",
+    "Neben dem dampfenden Tee liegen ein Zettel und ein Umschlag. Vor dem Küchenfenster liegt Schnee.",
+  ],
+  [
+    "An Pauls Kiosk",
+    "Auf Pauls Tresen liegen Zeitungsbündel, eine Karte und ein Bleistift. Draußen fährt eine Straßenbahn vorbei.",
+  ],
+  [
+    "In der Lesestube",
+    "Sonnenlicht fällt auf den langen Tisch der Lesestube. Rund um die aufgeschlagene Zeitung stehen unterschiedliche Holzstühle.",
+  ],
+  [
+    "Am Redaktionstisch",
+    "Im Licht der Schreibtischlampe liegen ein Brief und ein Zeitungsstapel neben der Schreibmaschine. Draußen dämmert es.",
+  ],
+];
+const portraits = [
+  "Am Kiosk vor dem Wahlgang",
+  "In der Setzerei",
+  "Am Lesepult",
+  "Nach Redaktionsschluss",
+];
+
 function art(i, cover = false) {
   const d = issues[i];
-  const places = [
-    "Am Kiosk vor dem Wahlgang",
-    "In der Setzerei",
-    "Am Lesetisch",
-    "Nach Redaktionsschluss",
-  ];
+  const showPlace =
+    !cover &&
+    (s.stage === "name" ||
+      s.stage === "research" ||
+      (s.stage === "opening" && (i === 1 || i === 3)) ||
+      s.stage === "endingchoice");
+  const [caption, alt] = showPlace ? locations[i] : [portraits[i], d.scene];
+  const src = "bilder/" + (showPlace ? "ort-" : "viertel-") + d.year + ".webp";
   return (
     '<figure class="' +
     (cover ? "cover-art" : "stage-art") +
-    '"><img src="bilder/viertel-' +
-    d.year +
-    '.webp" width="768" height="512" alt="' +
-    t(d.scene) +
+    '"><img src="' +
+    src +
+    '" width="768" height="512" alt="' +
+    esc(alt) +
     '"><figcaption><span>' +
-    places[i] +
+    esc(caption) +
     "</span><span>Berlin, " +
     esc(d.year) +
     "</span></figcaption></figure>"
@@ -288,6 +330,9 @@ function previousEcho() {
     eyebrow("Was aus deiner Ausgabe wurde") +
     para(leads[p.year][p.lead]) +
     para(p.bond) +
+    (p.dispatch
+      ? '<p class="afterprint">' + esc(p.dispatch.reply) + "</p>"
+      : "") +
     "</aside>"
   );
 }
@@ -354,11 +399,24 @@ function research() {
     "Recherche  /  " + issue().date,
   );
 }
+function notebook(method) {
+  return (
+    '<label class="notebook"><input type="checkbox" data-line ' +
+    (s.draft.includeLine ? "checked" : "") +
+    "><span><strong>Diesen Absatz ins Blatt übernehmen</strong><span>" +
+    t(method.line) +
+    "</span></span></label>"
+  );
+}
 function findings() {
   const m = methods()[s.draft.method];
   return scene(
     m.label,
-    para(m.text) + '<aside class="notice">' + para(m.bond) + "</aside>",
+    para(m.text) +
+      '<aside class="notice">' +
+      para(m.bond) +
+      "</aside>" +
+      notebook(m),
     btn("desk", "An den Zeitungstisch →"),
     "Aus deinem Notizbuch",
   );
@@ -404,20 +462,18 @@ function pressCutting(c, i) {
 }
 function cardView(c, i) {
   const ok = s.draft.checked[i];
-  const answers = c.answers
-    .map((a, j) =>
-      btn(
-        "answer",
-        a,
-        "option",
-        'data-index="' +
-          i +
-          '" data-answer="' +
-          (j === 0 ? "correct" : "wrong") +
-          '"',
-      ),
-    )
-    .filter(Boolean);
+  const answers = c.answers.map((a, j) =>
+    btn(
+      "answer",
+      a,
+      "option",
+      'data-index="' +
+        i +
+        '" data-answer="' +
+        (j === 0 ? "correct" : "wrong") +
+        '"',
+    ),
+  );
   if ((s.year + i) % 2 === 0) answers.reverse();
   return (
     '<article class="source-card" id="card-' +
@@ -450,9 +506,17 @@ function desk() {
   return full(
     "Am Zeitungstisch",
     para(
-      "»{name}, lies mir den Beleg noch einmal vor, bevor ich die Zeile setze«, sagt Emil.",
+      [
+        "»{name}, lies mir den Beleg noch einmal vor, bevor ich die Zeile setze«, sagt Emil.",
+        "»{name}, soll ich die Bezugskarten für morgen neu schreiben?« Paul hat den Bleistift schon in der Hand.",
+        "»Lies das mal, {name}. Kann ich meinem Bruder jetzt schreiben, dass er Geld bekommt?«",
+        "»Wessen Worte sind das, {name}?« Emil hat den Setzkasten schon halb zugeschoben.",
+      ][s.year],
     ) +
       para(issue().deskIntro) +
+      '<p class="desk-count" role="status">' +
+      s.draft.checked.filter(Boolean).length +
+      " von 2 Belegen geprüft</p>" +
       '<div class="card-grid">' +
       issue().cards.map(cardView).join("") +
       "</div>" +
@@ -465,37 +529,87 @@ function desk() {
     "Quellen prüfen  /  " + issue().date,
   );
 }
+function marginTask() {
+  return randspalten[issue().year]?.[route()];
+}
+function marginReady() {
+  return !marginTask() || s.draft.margin != null;
+}
+function marginField() {
+  const task = marginTask();
+  if (!task) return "";
+  return (
+    "<fieldset><legend>Die letzte freie Spalte</legend>" +
+    para(task.question) +
+    '<div class="actions">' +
+    task.options
+      .map((notice, i) => opt("margin", i, notice.title, s.draft.margin === i))
+      .join("") +
+    "</div></fieldset>"
+  );
+}
 function layout() {
-  const d = issue(),
-    p = s.draft;
+  const p = s.draft;
+  const leads = issue()
+    .stories.map(
+      (story, i) =>
+        '<div class="source-card">' +
+        opt("lead", i, story.title, i === p.lead) +
+        para(story.deck) +
+        "<details><summary>Beleg zum Beitrag</summary>" +
+        issueRef(story.source) +
+        "</details></div>",
+    )
+    .join("");
   return full(
     "Was kommt aufs Blatt?",
-    para(
-      "Für eine Geschichte reicht der Satz. Wähle den Aufmacher, setze die Überschrift und entscheide, wer für den Text zeichnet.",
-    ) +
-      '<fieldset><legend>1 · Aufmacher</legend><div class="card-grid">' +
-      d.stories
-        .map(
-          (story, i) =>
-            '<div class="source-card">' +
-            opt("lead", i, story.title, i === p.lead) +
-            para(story.deck) +
-            "<details><summary>Beleg zum Beitrag</summary>" +
-            issueRef(story.source) +
-            "</details></div>",
-        )
-        .join("") +
-      "</div></fieldset>" +
-      '<fieldset><legend>2 · Satz der Titelseite</legend><div class="actions">' +
+    '<div class="composing"><section class="settings" aria-label="Titelseite gestalten">' +
+      "<fieldset><legend>Aufmacher</legend>" +
+      leads +
+      "</fieldset>" +
+      notebook(methods()[p.method]) +
+      marginField() +
+      '<fieldset><legend>Satz der Titelseite</legend><div class="actions">' +
       layouts.map((txt, i) => opt("format", i, txt, p.format === i)).join("") +
       "</div></fieldset>" +
-      '<fieldset><legend>3 · Autorenzeile</legend><div class="actions">' +
+      '<fieldset><legend>Autorenzeile</legend><div class="actions">' +
       opt("byline", 0, "Die Redaktion", !p.signed) +
       opt("byline", 1, "Von " + s.name, p.signed) +
       "</div></fieldset>" +
-      btn("proof", "Abzug ansehen →"),
+      '<p class="hint" id="pending" ' +
+      (marginReady() ? "hidden" : "") +
+      ">Wähle noch eine Mitteilung für die letzte Spalte.</p>" +
+      '<div class="actions">' +
+      btn(
+        "proof",
+        "Abzug ansehen →",
+        "primary",
+        marginReady() ? "" : "disabled",
+      ) +
+      btn("desk", "Belege nachlesen", "quiet") +
+      "</div></section>" +
+      '<section class="proof-view" aria-label="Vorschau der Titelseite">' +
+      '<div id="preview">' +
+      front(snapshot(), true) +
+      "</div></section></div>" +
+      '<p class="sr-only" id="preview-status" role="status"></p>',
     "Redaktionsschluss",
   );
+}
+function refreshPreview(message) {
+  main.querySelector("#preview").innerHTML = front(snapshot(), true);
+  main.querySelector("#pending").hidden = marginReady();
+  main.querySelector('[data-action="proof"]').disabled = !marginReady();
+  main.querySelector("#preview-status").textContent = message;
+}
+function setType(button, action, index) {
+  if (action === "byline") s.draft.signed = Boolean(index);
+  else s.draft[action] = index;
+  save();
+  for (const other of main.querySelectorAll('[data-action="' + action + '"]')) {
+    other.setAttribute("aria-pressed", String(other === button));
+  }
+  refreshPreview("Im Abzug gewählt: " + button.textContent);
 }
 function snapshot() {
   const d = issue(),
@@ -512,8 +626,10 @@ function snapshot() {
     route: s.route,
     title: fill(story.title),
     deck: fill(story.deck),
-    text: fill(story.text),
+    text: fill(story.text) + (p.includeLine ? "\n" + fill(method.line) : ""),
     byline: p.signed ? "Von " + s.name : "Die Redaktion",
+    dispatch: marginTask()?.options[p.margin] ?? null,
+    checkedPress: p.pressChecked,
     methodIndex: p.method,
     method: fill(method.label),
     bond: fill(method.bond),
@@ -521,7 +637,23 @@ function snapshot() {
     source: story.source,
   };
 }
-function front(p) {
+function lowerColumn(p, draft) {
+  if (draft && p.year === 0) {
+    return '<aside class="withdrawn"><h3>Eine Stimme aus dem Hof</h3><p>»In der Kabine gehört die Minute mir.«</p><p>Eine der drei Näherinnen aus dem zweiten Hof</p></aside>';
+  }
+  if (p.dispatch) {
+    return (
+      '<aside class="dispatch"><h3>' +
+      esc(p.dispatch.title) +
+      "</h3> <p>" +
+      esc(p.dispatch.text) +
+      "</p></aside>"
+    );
+  }
+  return "";
+}
+
+function front(p, draft = false) {
   return (
     '<article class="front ' +
     (p.format ? "spalten" : "breit") +
@@ -547,13 +679,14 @@ function front(p) {
       .map((x) => "<p>" + x + "</p>")
       .join("") +
     "</div>" +
+    lowerColumn(p, draft) +
     '<div class="paper-date small-story">Fiktive Spielausgabe · Seite 1</div></article>'
   );
 }
 function proof() {
   return full(
     "Der letzte Abzug",
-    front(snapshot()) +
+    front(snapshot(), true) +
       '<div class="actions">' +
       btn("print", "Ausgabe drucken →") +
       btn("layout", "Satz ändern", "quiet") +
@@ -566,7 +699,7 @@ function printed() {
   const hook =
     s.year === 0
       ? para(
-          "Mutter liest die Seite zweimal. Ihr Finger läuft bis zur letzten Zeile. »Und wo ist Lotte?« Die Frau vom Nähtisch hatte ihr einen Satz versprochen. Auf dem Abzug siehst du noch den Abdruck der Schnur, mit der Emil den Satz zusammengebunden hat.",
+          "Mutter liest die Seite zweimal. Ihr Finger läuft bis zur letzten Zeile. »Und wo ist Lotte?« Du holst den Abzug. Eben noch stand über dem unteren Strich eine Stimme aus dem Hof. Jetzt ist da nur der Rand.",
         )
       : "";
   return full(
@@ -576,6 +709,12 @@ function printed() {
       "<section>" +
       eyebrow("Am Kiosk") +
       para(p.consequence) +
+      (p.dispatch
+        ? '<aside class="notice">' +
+          eyebrow("Deine Randspalte") +
+          para(p.dispatch.result) +
+          "</aside>"
+        : "") +
       hook +
       btn(
         "next",
@@ -617,8 +756,15 @@ function mystery() {
   return full(
     "Eine Zeile weniger",
     para(
-      "Dein Aufmacher ist genau so erschienen, wie du ihn freigegeben hast. Lottes Satz war für den Fuß der Seite bestimmt. Du gehst noch einmal an den Setzkasten.",
+      "Dein Aufmacher ist genau so erschienen, wie du ihn freigegeben hast. Lottes Satz war für den Fuß der Seite bestimmt. Du gehst noch einmal an den Setzkasten. Was ist zwischen Abzug und Druck passiert?",
     ) +
+      '<details class="proof-compare"><summary>Abzug und Druck nebeneinanderlegen</summary><div class="spread"><section>' +
+      eyebrow("Der Abzug") +
+      front(s.editions[0], true) +
+      "</section><section>" +
+      eyebrow("Die Ausgabe vom Kiosk") +
+      front(s.editions[0]) +
+      "</section></div></details>" +
       '<div class="compare-grid">' +
       items +
       "</div>" +
@@ -685,6 +831,7 @@ function compare() {
       para("Recherche: " + p.method) +
       para("Zurückgestellt: »" + issues[1].stories[1 - p.lead].title + "«.") +
       para("Satz: " + layouts[p.format] + ".") +
+      (p.dispatch ? para("Am Rand stand »" + p.dispatch.title + "«.") : "") +
       "</section></div>" +
       (s.compared
         ? '<aside class="notice">' +
@@ -693,9 +840,13 @@ function compare() {
           ) +
           "</aside>" +
           btn("research", "Zur letzten Recherche →")
-        : "<h2>Welche Spur stammt vom Erscheinungstag?</h2>" +
-          opt("reconcile", 0, "Beide Stichworte auf Lottes Karton.") +
-          opt("reconcile", 1, "Die gedruckte Spalte mit der Autorenzeile.") +
+        : "<h2>Welcher Satz steht wirklich in deiner Ausgabe von 1923?</h2>" +
+          opt("reconcile", 0, "Das Viertelblatt löst jeden Strich ein.") +
+          opt(
+            "reconcile",
+            1,
+            "Seit dem 15. November wird die Rentenmark ausgegeben.",
+          ) +
           '<p id="reconcile-hint" class="hint" role="status"></p>'),
     "Wiedervorlage  /  1923 und 1933",
   );
@@ -752,12 +903,11 @@ function ending() {
     title,
     para(copy) +
       para(signature) +
-      '<aside class="letter">' +
-      para(s.editions[3].bond) +
-      para(s.editions[3].consequence) +
-      "</aside>" +
+      (finalPage.dispatch
+        ? '<aside class="letter">' + para(finalPage.dispatch.reply) + "</aside>"
+        : "") +
       para(
-        "Am 30. Januar hatte Reichspräsident Hindenburg Hitler zum Reichskanzler ernannt. Die Verfolgung der Opposition, die Grundrechtssuspendierung vom 28. Februar und das Ermächtigungsgesetz vom März zerstörten die parlamentarische Demokratie. Das fiktive Viertelblatt stellt sein Erscheinen ein.",
+        "Am 30. Januar 1933 ernannte Hindenburg Hitler zum Reichskanzler. Die Verordnung vom 28. Februar setzte Grundrechte wie die Pressefreiheit außer Kraft. Unter Terror und Verfolgung stimmte der Reichstag am 23. März dem Ermächtigungsgesetz zu. Ab dem 24. März konnte die Regierung selbst Gesetze erlassen. Die Nationalsozialisten zerstörten die parlamentarische Demokratie. In deiner Geschichte stellt das Viertelblatt sein Erscheinen ein.",
       ),
     btn("archive", "Deine vier Ausgaben lesen →") +
       btn("restart", "Neu spielen", "quiet"),
@@ -786,7 +936,12 @@ function render(focus = true) {
     s.stage === "cover"
       ? ""
       : folio(
-          "Das Viertelblatt  /  " + (s.route ? routeNames[s.route] : "Berlin"),
+          "Ausgabe " +
+            (s.year + 1) +
+            " von " +
+            issues.length +
+            "  /  " +
+            (s.route ? routeNames[s.route] : "Berlin"),
           issue().date,
         );
   main.innerHTML =
@@ -822,37 +977,88 @@ function dialog(title, html) {
   panel.scrollTop = 0;
   if (!panel.open) panel.showModal();
 }
+function archiveNotes(p) {
+  const d = issues[p.year];
+  const sources = d.sources.filter(
+    (src) =>
+      src.id === p.source ||
+      d.cards.some(
+        (c) =>
+          c.source === src.id || (p.checkedPress && c.press?.source === src.id),
+      ),
+  );
+  return (
+    "<details><summary>Redaktionszettel und Fundstellen</summary>" +
+    para(p.method) +
+    para(p.bond) +
+    para("Zurückgestellt wurde »" + d.stories[1 - p.lead].title + "«.") +
+    para(p.consequence) +
+    (p.dispatch ? para(p.dispatch.result) : "") +
+    '<ul class="source-list">' +
+    sources.map((src) => "<li>" + ref(src) + "</li>").join("") +
+    "</ul></details>"
+  );
+}
 function archive(i) {
   archiveIndex = i;
   const p = s.editions[i],
     total = s.editions.length;
+  if (!p) {
+    dialog(
+      "Dein Ausgabenarchiv",
+      para(
+        "Hier liegt jede Ausgabe, sobald du sie gedruckt hast. Der erste Redaktionsschluss ist am 19. Januar 1919.",
+      ),
+    );
+    return;
+  }
+  const years = s.editions
+    .map((page, j) =>
+      btn(
+        "jump-page",
+        issues[page.year].year,
+        "quiet",
+        'data-index="' + j + '"' + (j === i ? ' aria-current="page"' : ""),
+      ),
+    )
+    .join("");
   dialog(
     "Dein Ausgabenarchiv",
-    p
-      ? '<nav class="dialog-nav" aria-label="Ausgaben durchblättern">' +
-          btn("prev-page", "← Zurück", "quiet", i === 0 ? "disabled" : "") +
-          '<span aria-live="polite">Ausgabe ' +
-          (i + 1) +
-          " von " +
-          total +
-          "</span>" +
-          btn(
-            "next-page",
-            "Weiter →",
-            "quiet",
-            i === total - 1 ? "disabled" : "",
-          ) +
-          "</nav>" +
-          front(p) +
-          "<details><summary>Redaktionszettel und Fundstelle</summary>" +
-          para(p.method) +
-          para(p.consequence) +
-          ref(issues[p.year].sources.find((x) => x.id === p.source)) +
-          "</details>"
-      : para(
-          "Hier liegt jede Ausgabe, sobald du sie gedruckt hast. Der erste Redaktionsschluss ist am 19. Januar 1919.",
-        ),
+    '<nav class="archive-years" aria-label="Jahr auswählen">' +
+      years +
+      "</nav>" +
+      '<nav class="dialog-nav" aria-label="Ausgaben durchblättern">' +
+      btn("prev-page", "← Zurück", "quiet", i === 0 ? "disabled" : "") +
+      '<span aria-live="polite">Ausgabe ' +
+      (i + 1) +
+      " von " +
+      total +
+      "</span>" +
+      btn("next-page", "Weiter →", "quiet", i === total - 1 ? "disabled" : "") +
+      "</nav>" +
+      front(p) +
+      archiveNotes(p) +
+      '<div class="actions">' +
+      btn(
+        "print-all",
+        total === 1 ? "Ausgabe drucken" : "Alle Ausgaben drucken",
+        "quiet",
+      ) +
+      btn("close", "Zurück zum Spiel", "quiet") +
+      "</div>",
   );
+}
+function printArchive() {
+  document.querySelector("#print-set")?.remove();
+  const collection = document.createElement("section");
+  collection.id = "print-set";
+  collection.innerHTML = s.editions.map((page) => front(page)).join("");
+  document.body.append(collection);
+  panel.addEventListener("close", () => collection.remove(), { once: true });
+  window.addEventListener("afterprint", () => collection.remove(), {
+    once: true,
+  });
+  window.print();
 }
 function sources() {
   const rows = issues
@@ -882,6 +1088,18 @@ function sources() {
       legacy,
   );
 }
+main.addEventListener("change", (event) => {
+  if (!event.target.matches("[data-line]")) return;
+  s.draft.includeLine = event.target.checked;
+  save();
+  if (s.stage === "layout") {
+    refreshPreview(
+      s.draft.includeLine
+        ? "Absatz aus dem Notizbuch eingefügt."
+        : "Absatz aus dem Notizbuch entfernt.",
+    );
+  }
+});
 document.addEventListener("submit", (e) => {
   if (e.target.id !== "names") return;
   e.preventDefault();
@@ -904,12 +1122,21 @@ document.addEventListener("click", (event) => {
     case "clipping":
       archive(1);
       break;
+    case "print-all":
+      printArchive();
+      break;
+    case "jump-page":
+      archive(i);
+      panel
+        .querySelector('[aria-current="page"]')
+        .focus({ preventScroll: true });
+      break;
     case "prev-page":
     case "next-page": {
       archive(archiveIndex + (a === "next-page" ? 1 : -1));
       const next =
         panel.querySelector('[data-action="' + a + '"]:enabled') ||
-        panel.querySelector(".dialog-nav button:enabled");
+        panel.querySelector("nav.dialog-nav button:enabled");
       next?.focus();
       break;
     }
@@ -939,13 +1166,13 @@ document.addEventListener("click", (event) => {
         result.focus();
       } else {
         document.querySelector("#press-hint").textContent =
-          "Lies noch einmal, wo der Bericht erschienen ist und wessen Aussage er wiedergibt.";
+          issue().cards[i].press.hint;
       }
       break;
     case "answer":
       if (b.dataset.answer === "wrong") {
         document.querySelector("#hint-" + i).textContent =
-          "Schau noch einmal auf Herkunft und Datum des Belegs. Welche Aussage trägt diese Quelle?";
+          issue().cards[i].hint;
       } else {
         s.draft.checked[i] = true;
         save();
@@ -960,15 +1187,14 @@ document.addEventListener("click", (event) => {
     case "layout":
       if (s.draft.checked.every(Boolean)) go("layout");
       break;
+    case "margin":
     case "lead":
     case "format":
     case "byline":
-      if (a === "byline") s.draft.signed = Boolean(i);
-      else s.draft[a] = i;
-      updateAt('[data-action="' + a + '"][data-index="' + i + '"]');
+      setType(b, a, i);
       break;
     case "proof":
-      go("proof");
+      if (marginReady()) go("proof");
       break;
     case "print":
       if (s.stage === "proof" && s.editions.length === s.year) {
@@ -1010,12 +1236,12 @@ document.addEventListener("click", (event) => {
       go("compare");
       break;
     case "reconcile":
-      if (i === 1) {
+      if (i === s.editions[1].lead) {
         s.compared = true;
         go("compare");
       } else
         document.querySelector("#reconcile-hint").textContent =
-          "Der Bleistift läuft über die Kante des aufgenähten Ausschnitts. Wann hat Lotte den Karton beschriftet?";
+          "Das war die andere Geschichte auf dem Tisch. Öffne das ganze Blatt und prüfe den Wortlaut deiner Spalte.";
       break;
     case "ending":
       s.end = i;

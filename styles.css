@@ -274,7 +274,6 @@ body > footer { border-top: 1px solid var(--rule); padding-block: 1rem; color: v
   .issue-strip > :nth-child(odd) { border-left: 0; padding-left: 0 }
   .stage-grid { gap: 1.2rem; padding-block: 1.3rem }
   .stage-art { position: static }
-  .stage-art img { max-height: 230px; object-position: center 45% }
   .issue-path { gap: .3rem; font-size: .8rem }
   .issue-path > * { padding-inline: .35rem }
   .spread, .card-grid, .compare-grid { margin-block: 1rem }
@@ -369,3 +368,88 @@ fieldset .actions { margin: .1rem 0 .25rem }
   .topbar nav button { padding-inline: .33rem }
   .folio-line span:last-child { flex-shrink: 0; max-width: 48% }
 }
+
+/* Satz und Abzug */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  white-space: nowrap;
+}
+.desk-count {
+  color: var(--red);
+  font: 600 .95rem/1.35 var(--sans);
+}
+.composing {
+  display: grid;
+  grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: start;
+  margin-top: 1.5rem;
+}
+.settings > fieldset:first-child { margin-top: 0 }
+.settings .source-card + .source-card { margin-top: .75rem }
+.settings > fieldset > p + .actions { margin-top: .7rem }
+.settings fieldset .actions > .option { flex-basis: 10rem }
+.settings :is(p,button), .letter, .front { overflow-wrap: anywhere }
+.proof-view { min-width: 0; position: sticky; top: 1.25rem }
+.proof-view .front { padding: clamp(1.1rem, 2vw, 2rem) }
+.proof-view .paper-name { font-size: clamp(2.1rem, 4vw, 4rem) }
+.proof-view .front .headline { font-size: clamp(1.8rem, 2.85vw, 2.65rem) }
+.proof-view .columns { font-size: .99rem; line-height: 1.5 }
+.front :is(.withdrawn, .dispatch) {
+  border-top: 3px double var(--ink);
+  padding-top: .9rem;
+  margin-top: 1.2rem;
+  break-inside: avoid;
+}
+.front :is(.withdrawn, .dispatch) h3 { font-size: 1.24rem; margin-bottom: .35rem }
+.front .withdrawn p:first-of-type { font-size: 1.2rem; font-style: italic }
+.front .withdrawn p:last-child { margin-top: .25rem; font-size: .95rem }
+.front .dispatch p { line-height: 1.4; font-size: 1rem }
+.proof-compare > summary { color: var(--red) }
+.proof-compare .spread { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.proof-compare .paper-name { font-size: clamp(1.8rem, 3.6vw, 3rem) }
+.proof-compare .headline { font-size: clamp(1.65rem, 2.4vw, 2.4rem) }
+.afterprint { border-top: 1px solid var(--rule); padding-top: .9em }
+.archive-years { display: flex; gap: .45rem; margin: .25rem 0 1.2rem }
+.archive-years button { flex: 1; padding-inline: .35rem }
+.archive-years [aria-current] { background: var(--ink); color: var(--sheet); border-color: var(--ink) }
+#panel-body .actions { margin-bottom: .25rem }
+#print-set { display: none }
+@media (max-width: 875px) {
+  .composing, .proof-compare .spread { grid-template-columns: minmax(0,1fr) }
+  .proof-view { position: static }
+  .settings > .actions { margin-top: .85rem }
+}
+@media (max-width: 520px) {
+  .archive-years { gap: .25rem }
+  .archive-years button { font-size: .92rem }
+  .archive-years + nav.dialog-nav { font-size: .91rem }
+  .archive-years + nav.dialog-nav .quiet { padding-inline: .15rem; font-size: .88rem }
+}
+@media print {
+  body:has(#print-set) > :not(#print-set) { display: none !important }
+  body:has(#print-set) > #print-set { display: block }
+  #print-set .front + .front { break-before: page }
+  #print-set .paper-name { font-size: 34pt }
+  #print-set .headline { font-size: 26pt }
+  #print-set .columns { line-height: 1.45 }
+  .settings { display: none }
+  .composing { display: block }
+  .proof-view { position: static }
+}
+.notebook {
+  cursor: pointer;
+  display: flex;
+  gap: .75rem;
+  padding: .8rem 1rem;
+  margin-block: 1.15rem;
+  border: 1px solid var(--rule);
+  background: var(--sheet);
+}
+.notebook:has(:checked) { border-color: var(--ink); background: var(--wash) }
+.notebook input { flex: none; width: 1.18rem; height: 1.18rem; margin: .25rem 0; accent-color: var(--ink) }
+.notebook > span > span { display: block; margin-top: .25em; font: 1rem/1.45 var(--serif) }

@@ -19,6 +19,7 @@ from playwright.sync_api import expect, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 YEARS = ("1919", "1923", "1927", "1933")
+LOTTE = "In der Kabine gehört die Minute mir."
 
 
 class QuietHandler(SimpleHTTPRequestHandler):
@@ -74,7 +75,8 @@ class Journey:
             for _ in range(120):
                 if locator.evaluate("(el) => el === document.activeElement"):
                     assert locator.evaluate("(el) => getComputedStyle(el).outlineStyle !== 'none'"), locator
-                    self.page.keyboard.press("Enter")
+                    is_checkbox = locator.evaluate("el => el.matches('input[type=checkbox]')")
+                    self.page.keyboard.press("Space" if is_checkbox else "Enter")
                     return
                 self.page.keyboard.press("Tab")
             raise AssertionError(f"Unreachable by Tab at {self.stage()}: {locator}")
@@ -87,6 +89,10 @@ class Journey:
 
     def action(self, name, number=0, attrs=""):
         self.activate(self.locate(name, attrs).nth(number))
+
+    def toggle_note(self):
+        field = self.page.locator("[data-line]")
+        self.activate(self.page.locator("label.notebook") if self.touch else field)
 
     def enter_name(self, name):
         field = self.page.locator("main input:visible").first
@@ -150,6 +156,8 @@ def exercise(browser, url):
             page.goto(url, wait_until="networkidle")
             game = Journey(page, keyboard, touch)
             outcome = play(game, route, choice, lead, f"Leni{number}")
+            if not keyboard and not touch:
+                verify_older_save(game)
             assert not errors, errors
             ends.add(outcome)
             print(f"PASS {width}px · route {route + 1} · {len(game.printed)} issues · {outcome}",
@@ -159,11 +167,41 @@ def exercise(browser, url):
     assert len(ends) == 4, ends
 
 
+def verify_older_save(game):
+    # Simulate the published edition's last draft. Earlier printed copies
+    # must stay as their readers saw them, without a newly invented notice.
+    game.page.evaluate("""() => {
+        const key = "pytales:viertelblatt:1";
+        const saved = JSON.parse(localStorage.getItem(key));
+        saved.stage = "layout";
+        saved.end = null;
+        const {method, checked, lead, format, signed, pressChecked} = saved.draft;
+        saved.draft = {method, checked, lead, format, signed, pressChecked};
+        saved.editions.pop();
+        const fields = ["year","date","price","lead","format","signed","route",
+            "title","deck","text","byline","methodIndex","method","bond","consequence","source"];
+        saved.editions = saved.editions.map(p => Object.fromEntries(fields.map(k => [k, p[k]])));
+        localStorage.setItem(key, JSON.stringify(saved));
+    }""")
+    game.page.reload()
+    assert game.stage() == "layout"
+    expect(game.page.locator("#archive-count")).to_have_text("(3)")
+    game.action("archive")
+    expect(game.page.locator("dialog .front .headline")).to_have_text(game.leads[2])
+    expect(game.page.locator("dialog .front .dispatch")).to_have_count(0)
+    game.action("close")
+    game.action("margin", 1)
+    game.action("proof")
+    game.action("print")
+    expect(game.page.locator("#archive-count")).to_have_text("(4)")
+
+
 def play(game, route, choice, lead, name):
     verify_sources(game)
     methods = []
     visited = set()
     letters = []
+    dispatch = None
     for _ in range(110):
         stage = game.stage()
         game.fit()
@@ -177,7 +215,13 @@ def play(game, route, choice, lead, name):
         elif stage == "opening":
             expect(game.page.locator("main .letter")).to_contain_text(name)
             if game.bonds:
-                expect(game.page.locator("main .notice")).to_contain_text(game.bonds[-1])
+                expect(game.page.locator("main .notice").first).to_contain_text(game.bonds[-1])
+            if len(game.printed) >= 2:
+                reply = game.page.evaluate(
+                    "() => JSON.parse(localStorage.getItem('pytales:viertelblatt:1')).editions.at(-1).dispatch.reply"
+                )
+                assert reply
+                expect(game.page.locator("main .afterprint")).to_contain_text(reply)
             if len(game.printed) == 3:
                 game.action("compare")
             else:
@@ -196,6 +240,9 @@ def play(game, route, choice, lead, name):
             game.action("method", method)
         elif stage == "findings":
             game.bonds.append(game.page.locator("main .notice p").inner_text())
+            note = game.page.locator(".notebook span span").inner_text()
+            game.toggle_note()
+            expect(game.page.locator("[data-line]")).to_be_checked()
             game.action("desk")
         elif stage == "desk":
             expect(game.locate("layout")).to_be_disabled()
@@ -222,29 +269,35 @@ def play(game, route, choice, lead, name):
                 game.action("answer", attrs=right)
             game.action("layout")
         elif stage == "layout":
-            game.action("lead", lead)
-            game.action("format", 1 - lead)
-            game.action("byline", int(route == 0))
-            if not game.printed:
-                game.verify_reload()
-                for action, index in (("lead", lead), ("format", 1-lead),
-                                      ("byline", int(route == 0))):
-                    expect(game.locate(action).nth(index)).to_have_attribute("aria-pressed", "true")
-            game.action("proof")
+            expect(game.page.locator("main .front .columns")).to_contain_text(note)
+            if choice:
+                game.toggle_note()
+                expect(game.page.locator("main .front .columns")).not_to_contain_text(note)
+            dispatch = compose_front(game, lead, choice, route)
         elif stage == "proof":
             byline = "Von " + name if route == 0 else "Die Redaktion"
             expect(game.page.locator("main .front .byline")).to_have_text(byline)
             expect(game.page.locator("main .front")).to_have_class(re.compile("spalten" if not lead else "breit"))
+            if game.printed:
+                expect(game.page.locator("main .front .dispatch")).to_have_text(dispatch)
+            else:
+                expect(game.page.locator("main .withdrawn")).to_contain_text(LOTTE)
             game.action("print")
         elif stage == "printed":
             story = game.body()
+            front = game.page.locator("main .front")
+            assert (note in front.inner_text()) == (not choice)
+            expect(front).not_to_contain_text(LOTTE)
+            expect(front.locator(".withdrawn")).to_have_count(0)
+            if game.printed:
+                expect(front.locator(".dispatch")).to_have_text(dispatch)
             year = YEARS[len(game.printed)]
             assert year in story, (year, story)
             selected = game.page.evaluate("([i,j]) => window.ausgaben[i].stories[j].title",
                                           [len(game.printed), lead])
             assert selected in story, (selected, story)
             game.leads.append(selected)
-            game.printed.append(game.page.locator("main .front").inner_text())
+            game.printed.append(front.inner_text())
             game.years.append(year)
             expect(game.page.locator("#archive-count")).to_have_text(f"({len(game.years)})")
             if len(game.printed) == 1:
@@ -253,6 +306,11 @@ def play(game, route, choice, lead, name):
                 assert game.page.locator("main .front").inner_text() == game.printed[0]
             game.action("next")
         elif stage == "mystery":
+            game.activate(game.page.locator(".proof-compare > summary"))
+            comparison = game.page.locator(".proof-compare .front")
+            expect(comparison.first).to_contain_text(LOTTE)
+            expect(comparison.last).not_to_contain_text(LOTTE)
+            game.activate(game.page.locator(".proof-compare > summary"))
             for clue in range(3):
                 game.action("clue", clue)
             game.action("deduce", 0)
@@ -268,10 +326,14 @@ def play(game, route, choice, lead, name):
             assert other_lead in game.body()
             game.action("clipping")
             assert game.page.locator("dialog .front").inner_text() == game.printed[1]
+            game.action("jump-page", attrs='[data-index="0"]')
+            assert game.page.locator("dialog .front").inner_text() == game.printed[0]
+            game.action("jump-page", attrs='[data-index="1"]')
+            assert game.page.locator("dialog .front").inner_text() == game.printed[1]
             game.action("close")
-            game.action("reconcile", 0)
+            game.action("reconcile", 1 - lead)
             expect(game.page.locator("#reconcile-hint")).not_to_be_empty()
-            game.action("reconcile", 1)
+            game.action("reconcile", lead)
             game.action("research")
         elif stage == "endingchoice":
             game.action("ending", choice)
@@ -288,6 +350,51 @@ def play(game, route, choice, lead, name):
         else:
             raise AssertionError(f"Unknown stage {stage}: {game.body()[:200]}")
     raise AssertionError(f"Journey did not end. Last stage: {game.stage()}")
+
+
+def compose_front(game, lead, choice, route):
+    preview = game.page.locator("main .front")
+    settings = [("lead", lead), ("format", 1 - lead), ("byline", int(route == 0))]
+    for action, index in settings:
+        game.action(action, index)
+    year = len(game.printed)
+    selected = game.page.evaluate("([i,j]) => window.ausgaben[i].stories[j].title",
+                                  [year, lead])
+    expect(preview.locator(".headline")).to_have_text(selected)
+    notice = None
+    if year:
+        expect(game.locate("proof")).to_be_disabled()
+        margin = (choice + year) % 2
+        previous = None
+        if year == 1:
+            # Revise a proof before publication. Only the final notice may survive.
+            game.action("margin", 1 - margin)
+            game.action("proof")
+            previous = game.page.locator("main .front .dispatch").text_content()
+            game.action("layout")
+            assert game.stage() == "layout"
+            expect(preview.locator(".dispatch")).to_have_text(previous)
+        game.action("margin", margin)
+        notice = preview.locator(".dispatch").text_content()
+        assert notice and notice != previous
+        settings.append(("margin", margin))
+        if year == 2:
+            game.action("desk")
+            expect(game.locate("layout")).to_be_enabled()
+            game.action("layout")
+            expect(preview.locator(".dispatch")).to_have_text(notice)
+    else:
+        expect(game.locate("margin")).to_have_count(0)
+        expect(preview.locator(".withdrawn")).to_contain_text(LOTTE)
+    if year <= 1:
+        game.verify_reload()
+        for action, index in settings:
+            expect(game.locate(action).nth(index)).to_have_attribute("aria-pressed", "true")
+        if notice:
+            expect(preview.locator(".dispatch")).to_have_text(notice)
+    game.fit()
+    game.action("proof")
+    return notice
 
 
 def verify_sources(game):
@@ -338,6 +445,21 @@ def verify_archive(game):
     for previous in reversed(snapshots[:-1]):
         game.action("prev-page")
         assert previous == game.page.locator("dialog:visible").inner_text()
+    if len(game.printed) == len(YEARS):
+        # Inspect the exact collection sent to the browser's print dialog.
+        game.page.evaluate("""() => {
+            window.print = () => {
+                window.printedHeadlines = Array.from(
+                    document.querySelectorAll("#print-set .front .headline"),
+                    node => node.textContent
+                );
+                window.dispatchEvent(new Event("afterprint"));
+            };
+        }""")
+        game.action("print-all")
+        game.page.wait_for_function("() => Array.isArray(window.printedHeadlines)")
+        assert game.page.evaluate("window.printedHeadlines") == game.leads
+        expect(game.page.locator("#print-set")).to_have_count(0)
     game.action("close")
 
 
